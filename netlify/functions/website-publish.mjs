@@ -8,7 +8,7 @@ export default async request=>{
  const auth=request.headers.get('authorization');
  if(!auth?.startsWith('Bearer '))return reply({error:'Sign in required'},401);
  const rpc=async(name,args={})=>{
-  const r=await fetch(config.supabaseUrl+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:config.supabaseAnonKey,Authorization:auth,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const r=await fetch(config.supabaseUrl+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:config.supabasePublishableKey,Authorization:auth,'Content-Type':'application/json'},body:JSON.stringify(args)});
   if(!r.ok)throw new Error(r.status===401||r.status===403?'Not authorized':'Save conflict or service unavailable');
   return r.json();
  };

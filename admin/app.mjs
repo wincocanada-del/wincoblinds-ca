@@ -7,7 +7,7 @@ import {upgradeSite} from '../cms/design-upgrade.mjs';
 import {esc,fieldsFor,templateLabel,genericTemplates,renderPage,validateSite,imagePaths} from '../cms/render.mjs';
 
 const demo=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('demo');
-const api=createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{storageKey:'winco-website-auth',flowType:'pkce',detectSessionInUrl:true}});
+const api=createClient(config.supabaseUrl,config.supabasePublishableKey,{auth:{storageKey:'winco-website-auth',flowType:'pkce',detectSessionInUrl:true}});
 let user=null,role=null,data=null,version=0,dirty=false,tab='dashboard',selected='index',busy=false,history=[],members=[],mediaTarget=null,mediaUrls={},publication=null,poll=null,pendingRelease=null,uploading=false,validationErrors=[];
 const detailState=new Map();
 const root=document.querySelector('#app');

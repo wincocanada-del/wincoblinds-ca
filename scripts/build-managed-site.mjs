@@ -12,7 +12,7 @@ function copyTree(source,target){mkdirSync(target,{recursive:true});for(const en
 if(out!==join(root,'dist'))throw Error('Unexpected output path');
 let data=structuredClone(seed),release=null;
 if(process.env.NETLIFY==='true'||process.env.CMS_REMOTE==='1'){
- const response=await fetch(config.supabaseUrl+'/rest/v1/rpc/winco_web_publication',{method:'POST',headers:{apikey:config.supabaseAnonKey,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(20000)});
+ const response=await fetch(config.supabaseUrl+'/rest/v1/rpc/winco_web_publication',{method:'POST',headers:{apikey:config.supabasePublishableKey,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(20000)});
  if(!response.ok)throw Error('CMS publication unavailable. Keeping the previous production deploy.');
  const publication=await response.json();if(publication){data=publication.data;release=publication.id;}
 }
@@ -23,7 +23,7 @@ copyTree(join(root,'assets'),join(out,'assets'));
 copyTree(join(root,'demo'),join(out,'demo'));
 // Freeze released images into each deployment so photos roll back with the pages.
 for(const path of imagePaths(data).filter(p=>p.startsWith('/media/'))){
- const response=await fetch(config.supabaseUrl+'/storage/v1/object/authenticated/winco-website/'+path.slice(7),{headers:{apikey:config.supabaseAnonKey,Authorization:'Bearer '+config.supabaseAnonKey},signal:AbortSignal.timeout(20000)});
+ const response=await fetch(config.supabaseUrl+'/storage/v1/object/authenticated/winco-website/'+path.slice(7),{headers:{apikey:config.supabasePublishableKey},signal:AbortSignal.timeout(20000)});
  if(!response.ok||!response.headers.get('content-type')?.includes('image/webp'))throw Error('A published photo could not be loaded. Keeping the previous deploy.');
  const bytes=Buffer.from(await response.arrayBuffer());
  if(bytes.length>5*1024*1024||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP')throw Error('Invalid published photo');
