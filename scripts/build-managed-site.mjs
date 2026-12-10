@@ -32,7 +32,14 @@ for(const path of imagePaths(data).filter(p=>p.startsWith('/media/'))){
 copy(join(root,'admin/index.html'),join(out,'admin/index.html'));
 copy(join(root,'admin/style.css'),join(out,'admin/style.css'));
 await build({entryPoints:[join(root,'admin/app.mjs')],outfile:join(out,'admin/app.js'),bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,logLevel:'warning'});
-for(const page of data.pages.filter(p=>p.visible))writeFileSync(join(out,page.slug+'.html'),renderPage(data,page));
+for (const page of data.pages.filter(p => p.visible)) {
+ let html = renderPage(data, page);
+ if (page.slug === 'index') {
+  const verification = '<meta name="google-site-verification" content="HdYheyaVApQRLXax6cduJua5V4RV19IsRx8K9rPR874" />';
+  html = html.replace('</head>', verification + '</head>');
+ }
+ writeFileSync(join(out, page.slug + '.html'), html);
+}
 // Publish exactly the committed staff app; local uncommitted app files must not leak into website deployments.
 const appFiles=execFileSync('git',['ls-tree','-r','--name-only','HEAD','app'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean);
 for(const file of appFiles){const target=join(out,file);mkdirSync(resolve(target,'..'),{recursive:true});writeFileSync(target,execFileSync('git',['show',`HEAD:${file}`],{cwd:root,maxBuffer:32*1024*1024}));}
